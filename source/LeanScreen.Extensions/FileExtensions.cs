@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using CryptoStream.IO;
 using CryptoStream.Streams;
 using LeanScreen.Common;
-using LeanScreen.Imaging.SixLabors;
+using LeanScreen.Imaging.SkiaSharp;
 using LeanScreen.Rendering;
 using LeanScreen.Rendering.Ffmpeg;
 using LeanScreen.Snaps;
@@ -20,7 +20,7 @@ using LeanScreen.Snaps;
 /// </summary>
 public static class FileExtensions
 {
-    private static readonly SixLaborsImagingService Imager = new();
+    private static readonly SkiaSharpImagingService Imager = new();
     private static readonly SnapService Snapper = new(new FfmpegRendererFactory(), Imager);
 
     /// <summary>

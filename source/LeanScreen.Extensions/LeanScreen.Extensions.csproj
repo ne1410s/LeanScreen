@@ -38,7 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\LeanScreen.Imaging.SixLabors\LeanScreen.Imaging.SixLabors.csproj" />
+    <ProjectReference Include="..\LeanScreen.Imaging.SkiaSharp\LeanScreen.Imaging.SkiaSharp.csproj" />
     <ProjectReference Include="..\LeanScreen.MediaRepo.FileSystem\LeanScreen.MediaRepo.FileSystem.csproj" />
     <ProjectReference Include="..\LeanScreen.Rendering.Ffmpeg\LeanScreen.Rendering.Ffmpeg.csproj" />
     <ProjectReference Include="..\LeanScreen\LeanScreen.csproj" />

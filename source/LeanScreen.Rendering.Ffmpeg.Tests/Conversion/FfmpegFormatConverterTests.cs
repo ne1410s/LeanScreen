@@ -225,6 +225,10 @@ public class FfmpegFormatConverterTests
     }
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "StyleCop.CSharp.MaintainabilityRules",
+    "SA1402:File may only contain a single type",
+    Justification = "Readability in test file.")]
 internal static class TargetExts
 {
     public const string Asf = ".asf";

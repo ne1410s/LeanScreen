@@ -77,7 +77,8 @@ public static class WriterExtensions
                             func(arg);
                             cancelTokenSource.Dispose();
                         }
-                    }, TaskScheduler.Default);
+                    },
+                    TaskScheduler.Default);
         };
     }
 }

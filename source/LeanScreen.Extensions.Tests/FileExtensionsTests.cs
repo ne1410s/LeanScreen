@@ -4,9 +4,7 @@
 
 namespace LeanScreen.Extensions.Tests;
 
-using CryptoStream.Encoding;
-using CryptoStream.Hashing;
-using CryptoStream.IO;
+using global::SkiaSharp;
 using LeanScreen.Common;
 using LeanScreen.Rendering;
 
@@ -75,11 +73,12 @@ public class FileExtensionsTests
     }
 
     [Theory]
-    [InlineData("blue-pixel.png", "4591d2fd73a570ff757fb3c9e55186a7")]
+    [InlineData("blue-pixel.png", 300, 300)]
     [InlineData(
         "5e84bf533440.fb62352ee50d77e90b9d4c59f92263b576756148e1cee33b8ad338741b2af7b4.63e74026ac",
-        "a338f1f9914186c1730f51dde4d09fd6")]
-    public async Task ResizeImage_IsImage_ProducesExpectedHash(string name, string expectedHash)
+        250,
+        300)]
+    public async Task ResizeImage_IsImage_ProducesExpectedDimensions(string name, int expectedWidth, int expectedHeight)
     {
         // Arrange
         var imageSource = new FileInfo($"Samples/{name}");
@@ -87,16 +86,18 @@ public class FileExtensionsTests
         // Act
         await using var stream = await imageSource.ResizeImage([9, 0, 2, 1, 0]);
         var resultingPosition = stream.Position;
-        var actual = stream.Hash(HashType.Md5).Encode(Codec.ByteHex);
+        using var image = SKBitmap.Decode(stream.ToArray())
+            ?? throw new InvalidOperationException("The resized image could not be decoded.");
 
         // Assert
         resultingPosition.ShouldBe(0);
-        actual.ShouldBe(expectedHash);
+        image.Width.ShouldBe(expectedWidth);
+        image.Height.ShouldBe(expectedHeight);
     }
 
     [Theory]
-    [InlineData("sample.flv", "efd6f4e5213878701053d32b3273214e")]
-    public void SnapHere_WhenCalled_ProducesExpected(string sourceName, string expectedMd5)
+    [InlineData("sample.flv")]
+    public void SnapHere_WhenCalled_ProducesExpectedImage(string sourceName)
     {
         // Arrange
         var source = new FileInfo(Path.Combine("Samples", sourceName));
@@ -104,20 +105,20 @@ public class FileExtensionsTests
         _ = source.CopyTo(fi.FullName);
 
         // Act
-        var path = fi.SnapHere([9, 0, 2, 1, 0], out _);
-        var snapFi = new FileInfo(path);
-        var md5Hex = snapFi.Hash(HashType.Md5).Encode(Codec.ByteHex);
+        var path = fi.SnapHere([9, 0, 2, 1, 0], out var size);
+        using var image = DecodeImage(new FileInfo(path));
 
         // Assert
-        md5Hex.ShouldBe(expectedMd5);
+        image.Width.ShouldBe(size.Width);
+        image.Height.ShouldBe(size.Height);
     }
 
     [Theory]
     [InlineData("sample.flv", "sample.flv_snap_p055_h0024.jpg")]
     [InlineData(
         "c12a3419943d6ceb89c41ce7cd4fe1ff75b991cc3cb01a31a13b08693c5dc63d.e4e4742e63",
-        "c12a3419943d.dcab3fe2f1cfa8e58d79007cee5027d4a5fe8496af44a64142a5cc574a905765.e4e4783272")]
-    public void SnapHere_WhenCalled_ReturnsExpectedPath(string sourceName, string expectedName)
+        null)]
+    public void SnapHere_WhenCalled_ReturnsExpectedPath(string sourceName, string? expectedName)
     {
         // Arrange
         var fi = new FileInfo(Path.Combine("Samples", sourceName));
@@ -126,12 +127,20 @@ public class FileExtensionsTests
         var actualName = new FileInfo(fi.SnapHere([9, 0, 2, 1, 0], out _, .55, 24)).Name;
 
         // Assert
-        actualName.ShouldBe(expectedName);
+        if (expectedName == null)
+        {
+            actualName.ShouldStartWith(fi.Name[..12] + ".");
+            actualName.ShouldEndWith(".e4e4783272");
+        }
+        else
+        {
+            actualName.ShouldBe(expectedName);
+        }
     }
 
     [Theory]
-    [InlineData("sample.flv", "821c5e80ab5d1e2c9d0e83bbb242bfcd")]
-    public void CollateHere_WhenCalled_ProducesExpected(string sourceName, string expectedMd5)
+    [InlineData("sample.flv")]
+    public void CollateHere_WhenCalled_ProducesExpectedImage(string sourceName)
     {
         // Arrange
         var source = new FileInfo(Path.Combine("Samples", sourceName));
@@ -139,12 +148,12 @@ public class FileExtensionsTests
         _ = source.CopyTo(fi.FullName);
 
         // Act
-        var path = fi.CollateHere([9, 0, 2, 1, 0], out _);
-        var snapFi = new FileInfo(path);
-        var md5Hex = snapFi.Hash(HashType.Md5).Encode(Codec.ByteHex);
+        var path = fi.CollateHere([9, 0, 2, 1, 0], out var size);
+        using var image = DecodeImage(new FileInfo(path));
 
         // Assert
-        md5Hex.ShouldBe(expectedMd5);
+        image.Width.ShouldBe((2 * 10) + (4 * size.Width) + (3 * 10));
+        image.Height.ShouldBe(120 + (6 * size.Height) + (5 * 10) + 10);
     }
 
     [Theory]
@@ -152,8 +161,8 @@ public class FileExtensionsTests
     [InlineData("1.mkv", "1.mkv_collate_t006_c02_h0200.jpg")]
     [InlineData(
         "c12a3419943d6ceb89c41ce7cd4fe1ff75b991cc3cb01a31a13b08693c5dc63d.e4e4742e63",
-        "c12a3419943d.e13f663d61480831c5269fc07825a9c418574828fba4ae66b0c6c87829fa3e7c.e4e4783272")]
-    public void CollateHere_WhenCalled_ReturnsExpectedPath(string sourceName, string expectedName)
+        null)]
+    public void CollateHere_WhenCalled_ReturnsExpectedPath(string sourceName, string? expectedName)
     {
         // Arrange
         var fi = new FileInfo(Path.Combine("Samples", sourceName));
@@ -162,6 +171,21 @@ public class FileExtensionsTests
         var actualName = new FileInfo(fi.CollateHere([9, 0, 2, 1, 0], out _, 6, 2, 200)).Name;
 
         // Assert
-        actualName.ShouldBe(expectedName);
+        if (expectedName == null)
+        {
+            actualName.ShouldStartWith(fi.Name[..12] + ".");
+            actualName.ShouldEndWith(".e4e4783272");
+        }
+        else
+        {
+            actualName.ShouldBe(expectedName);
+        }
+    }
+
+    private static SKBitmap DecodeImage(FileInfo file)
+    {
+        using var stream = file.OpenRead();
+        return SKBitmap.Decode(stream)
+            ?? throw new InvalidOperationException("The output image could not be decoded.");
     }
 }

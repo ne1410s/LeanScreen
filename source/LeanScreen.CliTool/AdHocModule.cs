@@ -10,6 +10,7 @@ using LeanScreen.Extensions;
 /// <summary>
 /// The ad-hoc module.
 /// </summary>
+/// <param name="console">The console.</param>
 public class AdHocModule(IConsole console) : IModule
 {
     /// <summary>

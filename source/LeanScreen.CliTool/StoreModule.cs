@@ -11,6 +11,7 @@ using LeanScreen.Extensions;
 /// <summary>
 /// The store module.
 /// </summary>
+/// <param name="console">The console.</param>
 public class StoreModule(IConsole console) : IModule
 {
     /// <summary>

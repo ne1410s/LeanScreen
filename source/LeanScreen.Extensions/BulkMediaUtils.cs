@@ -10,7 +10,7 @@ using System.IO;
 using System.Threading.Tasks;
 using LeanScreen.BulkProcess;
 using LeanScreen.Common;
-using LeanScreen.Imaging.SixLabors;
+using LeanScreen.Imaging.SkiaSharp;
 using LeanScreen.MediaRepo;
 using LeanScreen.MediaRepo.FileSystem;
 using LeanScreen.Rendering.Ffmpeg;
@@ -23,7 +23,7 @@ public static class BulkMediaUtils
 {
     private static readonly SnapService Snapper = new(
         new FfmpegRendererFactory(),
-        new SixLaborsImagingService());
+        new SkiaSharpImagingService());
 
     /// <summary>
     /// Ingests media into a store.

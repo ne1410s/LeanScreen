@@ -12,7 +12,7 @@ Provides a set of tools for working with multimedia. Some key features:
 - Compiling a collection of stills into a single file
 - Some basic media organisation capability
 
-The **Extensions** package provides default implementation for video and image handling (ffmpeg and sixlabors respectively)..
+The **Extensions** package provides default implementation for video and image handling (ffmpeg and SkiaSharp respectively).
 However the abstractions package is designed so that you can roll your own if you so choose.
 
 The extensions are exposed to the command line in the form of a Cli tool named `leanctl`.

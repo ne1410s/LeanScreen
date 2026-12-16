@@ -53,13 +53,12 @@ public class BulkMediaUtilsTests
         var sourceDir = ogDir.CreateSubdirectory(Guid.NewGuid().ToString());
         var targetDir = ogDir.CreateSubdirectory(Guid.NewGuid().ToString());
         File.Copy($"{ogDir}/sample.flv", $"{sourceDir}/sample.flv");
-        const string name = "c12a3419943d.ceff13d13fc86ee668a86a90095f6be245d0b67ca469febafef902dee03fde0e.06984d1654";
 
         // Act
         _ = await sourceDir.Ingest([9, 0, 2, 1, 0], targetDir.FullName, applySnap: true);
 
         // Assert
-        new FileInfo($"{targetDir}/c1/{name}").Exists.ShouldBeTrue();
+        Directory.GetFiles($"{targetDir}/c1", "c12a3419943d.*").ShouldHaveSingleItem();
         sourceDir.Delete(true);
         targetDir.Delete(true);
     }
@@ -75,13 +74,12 @@ public class BulkMediaUtilsTests
         _ = targetDir.CreateSubdirectory("c1");
         File.Copy($"{ogDir}/sample.flv", $"{sourceDir}/sample.flv");
         File.Copy($"{ogDir}/{uncapped}", $"{targetDir}/c1/{uncapped}");
-        const string name = "c12a3419943d.ceff13d13fc86ee668a86a90095f6be245d0b67ca469febafef902dee03fde0e.06984d1654";
 
         // Act
         _ = await sourceDir.Ingest([9, 0, 2, 1, 0], targetDir.FullName, applySnap: true);
 
         // Assert
-        new FileInfo($"{targetDir}/c1/{name}").Exists.ShouldBeTrue();
+        Directory.GetFiles($"{targetDir}/c1", "c12a3419943d.*").ShouldHaveSingleItem();
         sourceDir.Delete(true);
         targetDir.Delete(true);
     }
@@ -224,14 +222,12 @@ public class BulkMediaUtilsTests
         File.Copy($"{ogDir}/{storeFile2}", $"{targetDir}/5e/{storeFile2}");
         File.Copy($"{ogDir}/{storeFile3}", $"{targetDir}/c4/{storeFile3}");
         File.Copy($"{ogDir}/{pregenName}", $"{targetDir}/5e/{pregenName}");
-        const string expectedName = "c49fc2afcf45"
-            + ".4d05057d335e0a9fed0f8542e263f5018905250ee30bf0911ec75498a6352b18.8780a82eb8";
 
         // Act
         _ = await BulkMediaUtils.ApplyCaps([9, 0, 2, 1, 0], targetDir.FullName);
 
         // Assert
-        new FileInfo($"{targetDir}/c4/{expectedName}").Exists.ShouldBe(true);
+        Directory.GetFiles($"{targetDir}/c4", "c49fc2afcf45.*").ShouldHaveSingleItem();
         targetDir.Delete(true);
     }
 

@@ -97,6 +97,7 @@ public class FileExtensionsTests
     [Theory]
     [InlineData(null, "T3H8ysQ8c1Rd3ZzXcvN1mA==")]
     [InlineData("", "T3H8ysQ8c1Rd3ZzXcvN1mA==")]
+    [InlineData("one", "rRAc7uxZZ/qDidfk6BoeAA==")]
     [InlineData("one,two,three", "cvN2WzfLE+6qnH8w8HyaoA==")]
     public void MakeKey_VaryingEntropy_OutputsExpectedChecksum(string? entropyCsv, string expectedSum)
     {
@@ -141,5 +142,19 @@ public class FileExtensionsTests
 
         // Assert
         actualDir.ShouldBe(expectedDir);
+    }
+
+    [Fact]
+    public void QualifyDestination_NullFile_ReturnsCurrentDirectory()
+    {
+        // Arrange
+        var fi = (FileInfo)null!;
+        var expectedDirectory = new DirectoryInfo(Directory.GetCurrentDirectory());
+
+        // Act
+        var actualDirectory = fi.QualifyDestination(null);
+
+        // Assert
+        actualDirectory.FullName.ShouldBe(expectedDirectory.FullName);
     }
 }

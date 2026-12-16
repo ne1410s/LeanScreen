@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Authors>Paul Jones</Authors>
     <Company>ne1410s</Company>
-    <Description>Av multimedia image rendering with SixLabors.</Description>
+    <Description>Av multimedia image rendering with SkiaSharp.</Description>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <IncludeSymbols>True</IncludeSymbols>
     <Nullable>enable</Nullable>
@@ -12,7 +12,7 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageProjectUrl>https://github.com/ne1410s/LeanScreen</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>lean screen av multimedia image rendering sixlabors</PackageTags>
+    <PackageTags>lean screen av multimedia image rendering skiasharp</PackageTags>
     <RepositoryUrl>https://github.com/ne1410s/LeanScreen</RepositoryUrl>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <TargetFramework>netstandard2.0</TargetFramework>
@@ -32,7 +32,8 @@
 
   <ItemGroup>
     <PackageReference Include="Analyse" Version="1.1.0" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="2.1.*" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>
 
   <ItemGroup>
