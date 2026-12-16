@@ -10,6 +10,7 @@ using LeanScreen.Rendering.Ffmpeg.Decoding;
 /// <summary>
 /// Tests for the <see cref="PhysicalFfmpegDecoding"/>.
 /// </summary>
+[Collection("FFmpeg logging")]
 public class PhysicalFfmpegDecodingTests
 {
     [Fact]

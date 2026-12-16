@@ -75,9 +75,9 @@ public class FfmpegConverterTests
 
         // Act
         sut.Dispose();
-        var result = (IntPtr)dispInfo!.GetValue(sut)!;
+        var result = (nint)dispInfo!.GetValue(sut)!;
 
         // Assert
-        result.ShouldBe(IntPtr.Zero);
+        result.ShouldBe(nint.Zero);
     }
 }

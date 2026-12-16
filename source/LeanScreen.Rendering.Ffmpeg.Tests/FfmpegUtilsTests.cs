@@ -11,6 +11,7 @@ using LeanScreen.Rendering.Ffmpeg.Decoding;
 /// <summary>
 /// Tests for <see cref="FfmpegUtils"/>.
 /// </summary>
+[Collection("FFmpeg logging")]
 public class FfmpegUtilsTests
 {
     [Theory]
@@ -123,7 +124,7 @@ public class FfmpegUtilsTests
     }
 
     [Fact]
-    public void SetupLogging_Disposed_ExceptionSwallowed()
+    public unsafe void SetupLogging_Disposed_ExceptionSwallowed()
     {
         // Arrange
         var hitLogger = false;
@@ -134,15 +135,35 @@ public class FfmpegUtilsTests
             throw new ArithmeticException();
         };
 
-        // Act
-        var act = () => new PhysicalFfmpegDecoding("Samples/sample.mkv");
+        try
+        {
+            // Act
+            var act = () =>
+            {
+                using var decoding = new PhysicalFfmpegDecoding("Samples/sample.mkv");
+                ffmpeg.av_log(null, ffmpeg.AV_LOG_INFO, "test");
+            };
 
-        // Assert
-        _ = act.ShouldNotThrow();
-        hitLogger.ShouldBeTrue();
-
-        // Reset
-        FfmpegUtils.Logger = null;
-        FfmpegUtils.LogLevel = ffmpeg.AV_LOG_WARNING;
+            // Assert
+            act.ShouldNotThrow();
+            hitLogger.ShouldBeTrue();
+        }
+        finally
+        {
+            FfmpegUtils.Logger = null;
+            FfmpegUtils.LogLevel = ffmpeg.AV_LOG_WARNING;
+        }
     }
+}
+
+/// <summary>
+/// Serializes tests that access FFmpeg's process-wide logging configuration.
+/// </summary>
+[CollectionDefinition("FFmpeg logging", DisableParallelization = true)]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "StyleCop.CSharp.MaintainabilityRules",
+    "SA1402:File may only contain a single type",
+    Justification = "Readability in test file.")]
+public sealed class FfmpegLoggingCollection
+{
 }

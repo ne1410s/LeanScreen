@@ -59,7 +59,7 @@ public class FfmpegUStreamTests
         // Assert
         result.ShouldBeLessThan(1);
         mockCopier.Verify(
-            m => m.Copy(It.IsAny<byte[]>(), It.IsAny<IntPtr>(), It.IsAny<int>()),
+            m => m.Copy(It.IsAny<byte[]>(), It.IsAny<nint>(), It.IsAny<int>()),
             Times.Never());
     }
 
@@ -77,7 +77,7 @@ public class FfmpegUStreamTests
 
         // Assert
         mockCopier.Verify(
-            m => m.Copy(It.IsAny<byte[]>(), It.IsAny<IntPtr>(), It.IsAny<int>()));
+            m => m.Copy(It.IsAny<byte[]>(), It.IsAny<nint>(), It.IsAny<int>()));
     }
 
     [Fact]

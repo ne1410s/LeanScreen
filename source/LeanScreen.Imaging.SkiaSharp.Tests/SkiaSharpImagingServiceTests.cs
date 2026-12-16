@@ -34,6 +34,10 @@ public class SkiaSharpImagingServiceTests
             ?? throw new InvalidOperationException("The encoded JPEG could not be decoded.");
         image.Width.ShouldBe(3);
         image.Height.ShouldBe(3);
+        var firstPixel = image.GetPixel(0, 0);
+        firstPixel.Red.ShouldBeInRange((byte)105, (byte)130);
+        firstPixel.Green.ShouldBeInRange((byte)102, (byte)127);
+        firstPixel.Blue.ShouldBeInRange((byte)101, (byte)126);
     }
 
     [Fact]

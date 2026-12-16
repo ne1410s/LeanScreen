@@ -25,7 +25,7 @@ public class SnapServiceTests
             Bottom = 0,
             SpaceX = 0,
             SpaceY = 0,
-            ItemSize = new(),
+            ItemSize = default(Common.Size2D),
             UseItemBorder = false,
         };
 

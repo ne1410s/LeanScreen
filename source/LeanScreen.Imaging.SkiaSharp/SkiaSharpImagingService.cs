@@ -85,7 +85,7 @@ public class SkiaSharpImagingService : IImagingService
         for (var index = 0; index < frameList.Count; index++)
         {
             var frame = frameList[index];
-            using var item = DecodeRgb24(frame.Rgb24Bytes.ToArray(), frame.Dimensions);
+            using var item = DecodeRgb24(frame.Rgb24Bytes.Span, frame.Dimensions);
             using var resized = item.Resize(map.ItemSize);
             var coords = map.Coordinates[index];
             if (opts.UseItemBorder)
@@ -108,7 +108,7 @@ public class SkiaSharpImagingService : IImagingService
         return retVal;
     }
 
-    private static SKBitmap DecodeRgb24(byte[] rgb24Bytes, Size2D size)
+    private static SKBitmap DecodeRgb24(ReadOnlySpan<byte> rgb24Bytes, Size2D size)
     {
         if (size.Width <= 0 || size.Height <= 0)
         {
@@ -122,16 +122,21 @@ public class SkiaSharpImagingService : IImagingService
         }
 
         var bitmap = new SKBitmap(new SKImageInfo(size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
-        var index = 0;
+        var pixels = bitmap.GetPixelSpan();
+        var sourceIndex = 0;
         for (var y = 0; y < size.Height; y++)
         {
+            var destinationIndex = y * bitmap.RowBytes;
             for (var x = 0; x < size.Width; x++)
             {
-                bitmap.SetPixel(x, y, new SKColor(rgb24Bytes[index], rgb24Bytes[index + 1], rgb24Bytes[index + 2]));
-                index += 3;
+                pixels[destinationIndex++] = rgb24Bytes[sourceIndex++];
+                pixels[destinationIndex++] = rgb24Bytes[sourceIndex++];
+                pixels[destinationIndex++] = rgb24Bytes[sourceIndex++];
+                pixels[destinationIndex++] = byte.MaxValue;
             }
         }
 
+        bitmap.NotifyPixelsChanged();
         return bitmap;
     }
 
