@@ -46,7 +46,7 @@ jobs:
         run: dotnet tool restore
 
       - name: Build for release
-        run: dotnet build -c Release
+        run: dotnet build -c Release --no-incremental /warnaserror
 
       - name: Generate raw coverage data
         run: |
@@ -164,6 +164,3 @@ jobs:
               -H "X-Api-Key: ${{ env.STRYKER_DASHBOARD_API_KEY }}" \
               -d @"$report"
           done
-
-      - name: Fail build warnings
-        run: dotnet build -c Release --no-incremental /warnaserror
