@@ -80,9 +80,9 @@ public static class FfmpegUtils
             return TimeSpan.Zero;
         }
 
-        return TimeSpan.FromTicks(timeBase.den == 0 ?
-            Convert.ToInt64(TimeSpan.TicksPerSecond * pts / ffmpeg.AV_TIME_BASE) :
-            Convert.ToInt64(TimeSpan.TicksPerSecond * pts * timeBase.num / timeBase.den));
+        return TimeSpan.FromTicks(timeBase.den == 0
+            ? Convert.ToInt64(TimeSpan.TicksPerSecond * pts / ffmpeg.AV_TIME_BASE)
+            : Convert.ToInt64(TimeSpan.TicksPerSecond * pts * timeBase.num / timeBase.den));
     }
 
     /// <summary>

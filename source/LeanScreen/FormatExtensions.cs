@@ -93,12 +93,15 @@ public static class FormatExtensions
     /// </summary>
     /// <param name="bytes">The byte count.</param>
     /// <returns>Size on disk.</returns>
-    public static string FormatSize(this long bytes) =>
-        bytes < Kilobyte ? $"{bytes}b"
-            : bytes < Megabyte ? $"{bytes / Kilobyte:N0}kb"
-            : bytes < Gigabyte ? $"{bytes / Megabyte:N0}mb"
-            : bytes < Terabyte ? $"{bytes / Gigabyte:N0}gb"
-            : $"{bytes / Terabyte:N0}tb";
+    public static string FormatSize(this long bytes) => bytes < Kilobyte
+        ? $"{bytes}b"
+        : bytes < Megabyte
+            ? $"{bytes / Kilobyte:N0}kb"
+            : bytes < Gigabyte
+                ? $"{bytes / Megabyte:N0}mb"
+                : bytes < Terabyte
+                    ? $"{bytes / Gigabyte:N0}gb"
+                    : $"{bytes / Terabyte:N0}tb";
 
     /// <summary>
     /// Gets an upper-bound format; which can be used to format shorter numbers
@@ -156,11 +159,15 @@ public static class FormatExtensions
             ? fi.ToPlainExtension(decryptor)
             : '.' + fi.Extension.ToLowerInvariant().TrimStart('.');
 
-        return ArchiveMimes.TryGetValue(extension, out var arcMime) ? new MediaTypeInfo(MediaTypes.Archive, arcMime)
-            : ImageMimes.TryGetValue(extension, out var imgMime) ? new MediaTypeInfo(MediaTypes.Image, imgMime)
-            : AudioMimes.TryGetValue(extension, out var audMime) ? new MediaTypeInfo(MediaTypes.Audio, audMime)
-            : VideoMimes.TryGetValue(extension, out var vidMime) ? new MediaTypeInfo(MediaTypes.Video, vidMime)
-            : new MediaTypeInfo(MediaTypes.NonMedia, null!);
+        return ArchiveMimes.TryGetValue(extension, out var arcMime)
+            ? new MediaTypeInfo(MediaTypes.Archive, arcMime)
+            : ImageMimes.TryGetValue(extension, out var imgMime)
+                ? new MediaTypeInfo(MediaTypes.Image, imgMime)
+                : AudioMimes.TryGetValue(extension, out var audMime)
+                    ? new MediaTypeInfo(MediaTypes.Audio, audMime)
+                    : VideoMimes.TryGetValue(extension, out var vidMime)
+                        ? new MediaTypeInfo(MediaTypes.Video, vidMime)
+                        : new MediaTypeInfo(MediaTypes.NonMedia, null!);
     }
 
     /// <summary>

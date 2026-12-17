@@ -95,7 +95,7 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
         var ts = position.ToLong(this.TimeBase);
         _ = ffmpeg.avformat_seek_file(this.PtrFormatContext, this.StreamIndex, long.MinValue, ts, ts, 0);
 
-        AVFrame retVal;
+        AVFrame retVal = *this.PtrFrame;
         double msAhead;
 
         var iter = 1;
@@ -196,7 +196,7 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
         var frameRate = PtrFormatContext->streams[this.StreamIndex]->avg_frame_rate;
         this.FrameRate = (double)frameRate.num / frameRate.den;
         this.TimeBase = PtrFormatContext->streams[this.StreamIndex]->time_base;
-        this.Duration = ((double)PtrFormatContext->duration).ToTimeSpan(new());
+        this.Duration = ((double)PtrFormatContext->duration).ToTimeSpan(default);
         this.CodecName = codec->id.ToString();
         this.Dimensions = new Size2D { Width = PtrCodecContext->width, Height = PtrCodecContext->height };
         this.PixelFormat = PtrCodecContext->pix_fmt;
