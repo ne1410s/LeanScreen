@@ -91,14 +91,21 @@ jobs:
         id: gen_mutation
         if: success() || steps.check_coverage.outcome == 'failure'
         run: |
-          for test_project in \
-            LeanScreen.Abstractions.Tests \
-            LeanScreen.Extensions.Tests \
-            LeanScreen.Imaging.SkiaSharp.Tests \
-            LeanScreen.MediaRepo.FileSystem.Tests \
-            LeanScreen.Rendering.Ffmpeg.Tests \
-            LeanScreen.Tests; do
-            (cd "$test_project" && dotnet stryker -O "../drop/stryker/$test_project" -r html -r json)
+          set -euo pipefail
+          source_dir="$PWD"
+          mapfile -d '' -t test_projects < <(find . -type f -name '*.Tests.csproj' -print0 | sort -z)
+          if [ "${#test_projects[@]}" -eq 0 ]; then
+            echo "No test projects matching *.Tests.csproj were found." >&2
+            exit 1
+          fi
+
+          for test_project_file in "${test_projects[@]}"; do
+            test_project_dir="$(dirname "$test_project_file")"
+            test_project_name="$(basename "$test_project_file" .csproj)"
+            (cd "$test_project_dir" && dotnet stryker \
+              --config-file "$source_dir/stryker-config.json" \
+              -O "$source_dir/drop/stryker/$test_project_name" \
+              -r html -r json)
           done
 
       - name: Debug artifact paths
@@ -135,16 +142,21 @@ jobs:
           STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
           PROJECT: ${{ secrets.STRYKER_DASHBOARD_PROJECT }}
         run: |
-          for project_module in \
-            LeanScreen.Abstractions.Tests:LeanScreen.Abstractions \
-            LeanScreen.Extensions.Tests:LeanScreen.Extensions \
-            LeanScreen.Imaging.SkiaSharp.Tests:LeanScreen.Imaging.SkiaSharp \
-            LeanScreen.MediaRepo.FileSystem.Tests:LeanScreen.MediaRepo.FileSystem \
-            LeanScreen.Rendering.Ffmpeg.Tests:LeanScreen.Rendering.Ffmpeg \
-            LeanScreen.Tests:LeanScreen; do
-            test_project="${project_module%%:*}"
-            module="${project_module#*:}"
-            report="./drop/stryker/$test_project/reports/mutation-report.json"
+          set -euo pipefail
+          mapfile -d '' -t test_projects < <(find . -type f -name '*.Tests.csproj' -print0 | sort -z)
+          if [ "${#test_projects[@]}" -eq 0 ]; then
+            echo "No test projects matching *.Tests.csproj were found." >&2
+            exit 1
+          fi
+
+          for test_project_file in "${test_projects[@]}"; do
+            test_project_name="$(basename "$test_project_file" .csproj)"
+            module="${test_project_name%.Tests}"
+            report="./drop/stryker/$test_project_name/reports/mutation-report.json"
+            if [ ! -f "$report" ]; then
+              echo "Missing Stryker report: $report" >&2
+              exit 1
+            fi
             curl --fail-with-body --show-error --silent -X PUT \
               "https://dashboard.stryker-mutator.io/api/reports/${{ env.PROJECT }}/main?module=$module" \
               -H 'Content-Type: application/json' \

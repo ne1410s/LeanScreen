@@ -46,7 +46,8 @@ gci -r -dir ../TestResults | % { rm -r $_ }; dotnet test -c Release --coverlet -
 
 # Run mutation tests for the full solution locally
 gci -r -dir ../StrykerOutput | % { rm -r $_ }; dotnet stryker -o;
-# CI runs Stryker separately from each test-project directory to keep test and mutation scopes isolated.
+# CI discovers every **/*.Tests.csproj and runs Stryker from that test-project directory
+# using the shared source/stryker-config.json, keeping each mutation scope isolated.
 
 # Pack and publish a pre-release to a local feed
 $suffix="alpha001"; dotnet pack -c Release -o nu --version-suffix $suffix; dotnet nuget push "nu\*.*$suffix.nupkg" --source localdev; rd -r ../**/nu/;
