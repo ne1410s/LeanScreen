@@ -1,0 +1,21 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "configuration": "Release",
+    "ignore-methods": [
+      "av*",
+      "sws*",
+      "Dispose",
+      "FreeHGlobal",
+      "SuppressFinalize"
+    ],
+    "thresholds": {
+      "high": 100,
+      "low": 99,
+      "break": 98
+    },
+    "project-info": {
+      "module": "LeanScreen.Rendering.Ffmpeg"
+    }
+  }
+}

@@ -90,7 +90,16 @@ jobs:
       - name: Get mutation data
         id: gen_mutation
         if: success() || steps.check_coverage.outcome == 'failure'
-        run: dotnet stryker -O ./drop -r html -r json
+        run: |
+          for test_project in \
+            LeanScreen.Abstractions.Tests \
+            LeanScreen.Extensions.Tests \
+            LeanScreen.Imaging.SkiaSharp.Tests \
+            LeanScreen.MediaRepo.FileSystem.Tests \
+            LeanScreen.Rendering.Ffmpeg.Tests \
+            LeanScreen.Tests; do
+            (cd "$test_project" && dotnet stryker -O "../drop/stryker/$test_project" -r html -r json)
+          done
 
       - name: Debug artifact paths
         if: always()
@@ -115,7 +124,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: reports
-          path: ./source/drop/reports
+          path: |
+            ./source/drop/reports
+            ./source/drop/stryker
 
       - name: Send to Stryker Dashboard
         if: steps.gen_mutation.outcome == 'success'
@@ -124,11 +135,23 @@ jobs:
           STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
           PROJECT: ${{ secrets.STRYKER_DASHBOARD_PROJECT }}
         run: |
-          curl -X PUT "https://dashboard.stryker-mutator.io/api/reports/${{ env.PROJECT }}/main" \
-            -H 'Content-Type: application/json' \
-            -H 'Host: dashboard.stryker-mutator.io' \
-            -H "X-Api-Key: ${{ env.STRYKER_DASHBOARD_API_KEY }}" \
-            -d @./drop/reports/mutation-report.json
+          for project_module in \
+            LeanScreen.Abstractions.Tests:LeanScreen.Abstractions \
+            LeanScreen.Extensions.Tests:LeanScreen.Extensions \
+            LeanScreen.Imaging.SkiaSharp.Tests:LeanScreen.Imaging.SkiaSharp \
+            LeanScreen.MediaRepo.FileSystem.Tests:LeanScreen.MediaRepo.FileSystem \
+            LeanScreen.Rendering.Ffmpeg.Tests:LeanScreen.Rendering.Ffmpeg \
+            LeanScreen.Tests:LeanScreen; do
+            test_project="${project_module%%:*}"
+            module="${project_module#*:}"
+            report="./drop/stryker/$test_project/reports/mutation-report.json"
+            curl --fail-with-body --show-error --silent -X PUT \
+              "https://dashboard.stryker-mutator.io/api/reports/${{ env.PROJECT }}/main?module=$module" \
+              -H 'Content-Type: application/json' \
+              -H 'Host: dashboard.stryker-mutator.io' \
+              -H "X-Api-Key: ${{ env.STRYKER_DASHBOARD_API_KEY }}" \
+              -d @"$report"
+          done
 
       - name: Fail build warnings
         run: dotnet build -c Release --no-incremental /warnaserror

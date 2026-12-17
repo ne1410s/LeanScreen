@@ -44,8 +44,9 @@ rd -r **/bin/; rd -r **/obj/;
 # Run unit tests
 gci -r -dir ../TestResults | % { rm -r $_ }; dotnet test -c Release --coverlet --coverlet-output-format cobertura --coverlet-include "[LeanScreen]*"; dotnet reportgenerator -targetdir:coveragereport -reports:**/coverage.cobertura.*.xml -reporttypes:"html;jsonsummary"; start coveragereport/index.html;
 
-# Run mutation tests
+# Run mutation tests for the full solution locally
 gci -r -dir ../StrykerOutput | % { rm -r $_ }; dotnet stryker -o;
+# CI runs Stryker separately from each test-project directory to keep test and mutation scopes isolated.
 
 # Pack and publish a pre-release to a local feed
 $suffix="alpha001"; dotnet pack -c Release -o nu --version-suffix $suffix; dotnet nuget push "nu\*.*$suffix.nupkg" --source localdev; rd -r ../**/nu/;
