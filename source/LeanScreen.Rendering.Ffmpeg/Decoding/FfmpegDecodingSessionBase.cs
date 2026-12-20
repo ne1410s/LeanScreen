@@ -98,11 +98,9 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
         AVFrame retVal = *this.PtrFrame;
         double msAhead;
 
-        var iter = 1;
         double previousMsAhead = double.MinValue;
         while (true)
         {
-            iter++;
             var readOk = this.TryDecodeNextFrame(out retVal);
             var framePosition = ((double)retVal.best_effort_timestamp).ToTimeSpan(this.TimeBase);
             msAhead = (framePosition - position).TotalMilliseconds;

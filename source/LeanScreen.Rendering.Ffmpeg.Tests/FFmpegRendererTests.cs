@@ -138,6 +138,23 @@ public class FfmpegRendererTests
         actualFrames.ShouldBeEquivalentTo(expectedFrames.ToList());
     }
 
+    [Fact]
+    public void Factory_Create_ReturnsRendererWithMediaInfo()
+    {
+        // Arrange
+        var file = new FileInfo(Path.Combine("Samples", "sample.mp4"));
+        using var stream = file.OpenRead();
+        var sut = new FfmpegRendererFactory();
+
+        // Act
+        using var renderer = sut.Create(stream, [], [], null);
+
+        // Assert
+        renderer.ShouldBeOfType<FfmpegRenderer>();
+        renderer.Media.Duration.ShouldBe(TimeSpan.FromSeconds(10));
+        renderer.Media.TotalFrames.ShouldBe(300);
+    }
+
     [Theory]
     [InlineData("sample.mp4")]
     [InlineData("60f02e749eb0898e69dafbf2fdc8eb9f7e5d71c85d010526e4514532f5b7aece.d1116ac481")]

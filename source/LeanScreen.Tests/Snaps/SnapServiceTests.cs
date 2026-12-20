@@ -14,6 +14,55 @@ using LeanScreen.Snaps;
 public class SnapServiceTests
 {
     [Fact]
+    public void GetInfo_ReturnsRendererMedia()
+    {
+        // Arrange
+        var expected = new MediaInfo(TimeSpan.FromSeconds(10), new(640, 360), 100, 30);
+        var mockRenderer = new Mock<IRenderingSession>();
+        _ = mockRenderer.Setup(m => m.Media).Returns(expected);
+        var mockFactory = new Mock<IRenderingSessionFactory>();
+        _ = mockFactory
+            .Setup(m => m.Create(It.IsAny<Stream>(), It.IsAny<byte[]>(), It.IsAny<byte[]>(), null))
+            .Returns(mockRenderer.Object);
+        var sut = new SnapService(mockFactory.Object, Mock.Of<IImagingService>());
+
+        // Act
+        var actual = sut.GetInfo(new MemoryStream(), [], []);
+
+        // Assert
+        actual.ShouldBe(expected);
+        mockRenderer.Verify(m => m.Dispose());
+    }
+
+    [Fact]
+    public void Snap_UsesRelativePositionAndEncodesFrame()
+    {
+        // Arrange
+        var expectedSize = new Common.Size2D(640, 360);
+        var expectedFrame = new RenderedFrame { Rgb24Bytes = new byte[] { 1, 2, 3 }, Dimensions = expectedSize };
+        var expectedStream = new MemoryStream();
+        var mockRenderer = new Mock<IRenderingSession>();
+        _ = mockRenderer.Setup(m => m.Media).Returns(new MediaInfo(TimeSpan.FromSeconds(10), default, 0, 0));
+        _ = mockRenderer.Setup(m => m.ThumbSize).Returns(expectedSize);
+        _ = mockRenderer.Setup(m => m.RenderAt(TimeSpan.FromSeconds(4))).Returns(expectedFrame);
+        var mockFactory = new Mock<IRenderingSessionFactory>();
+        _ = mockFactory
+            .Setup(m => m.Create(It.IsAny<Stream>(), It.IsAny<byte[]>(), It.IsAny<byte[]>(), 300))
+            .Returns(mockRenderer.Object);
+        var mockImager = new Mock<IImagingService>();
+        _ = mockImager.Setup(m => m.Encode(expectedFrame.Rgb24Bytes.ToArray(), expectedSize)).Returns(expectedStream);
+        var sut = new SnapService(mockFactory.Object, mockImager.Object);
+
+        // Act
+        var actual = sut.Snap(new MemoryStream(), [], [], out var actualSize);
+
+        // Assert
+        actual.ShouldBeSameAs(expectedStream);
+        actualSize.ShouldBe(expectedSize);
+        mockRenderer.Verify(m => m.Dispose());
+    }
+
+    [Fact]
     public void Collate_IsCompact_SendsExpectedConfig()
     {
         // Arrange

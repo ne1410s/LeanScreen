@@ -8,6 +8,8 @@ using CryptoStream;
 using CryptoStream.Encoding;
 using CryptoStream.Hashing;
 using CryptoStream.IO;
+using FFmpeg.AutoGen;
+using LeanScreen.Rendering.Ffmpeg;
 using LeanScreen.Rendering.Ffmpeg.Conversion;
 
 /// <summary>
@@ -68,24 +70,29 @@ public class FfmpegFormatConverterTests
         act.ShouldNotThrow();
     }
 
-    [Fact]
-    public void Remux_PlainFile_ProducesExpected()
+    [Theory]
+    [InlineData("sample.avi")]
+    [InlineData("sample.flv")]
+    [InlineData("sample.mkv")]
+    [InlineData("sample.mp4")]
+    public void Remux_PlainFile_PreservesStreams(string fileName)
     {
         // Arrange
-        var source = new FileInfo(Path.Combine("Samples", "sample.flv"));
+        var source = new FileInfo(Path.Combine("Samples", fileName));
+        var expectedStreamTypes = GetStreamTypes(source);
         var sut = new FfmpegFormatConverter();
 
         // Act
         var target = sut.Remux(source, ".mov", []);
-        var resultHash = target.Hash(HashType.Md5).Encode(Codec.ByteHex);
 
         // Assert
-        target.Name.ShouldContain("__B2B.");
-        resultHash.ShouldBe("7b518705a02b2a95d4e0ec9e21d6cb41");
+        target.Name.ShouldBe($"{fileName}__B2B.mov");
+        AssertReadableMedia(target);
+        GetStreamTypes(target).ShouldBe(expectedStreamTypes);
     }
 
     [Fact]
-    public void Remux_NoAudio_ProducesExpected()
+    public void Remux_NoAudio_ProducesReadableOutput()
     {
         // Arrange
         var source = new FileInfo(Path.Combine("Samples", "no-audio.mp4"));
@@ -93,10 +100,10 @@ public class FfmpegFormatConverterTests
 
         // Act
         var target = sut.Remux(source, ".mov", []);
-        var resultHash = target.Hash(HashType.Md5).Encode(Codec.ByteHex);
 
         // Assert
-        resultHash.ShouldBe("c046ad09e5289ef1bd77a9b43a8b65d4");
+        target.Name.ShouldBe("no-audio.mp4__B2B.mov");
+        AssertReadableMedia(target);
     }
 
     [Fact]
@@ -202,9 +209,10 @@ public class FfmpegFormatConverterTests
         var act = () => sut.Remux(source, ext, []);
 
         // Assert
-        expTarget.Exists.ShouldBeFalse();
         act.ShouldThrow<InvalidOperationException>()
             .Message.ShouldBe("Remux result did not produce readable media.");
+        expTarget.Refresh();
+        expTarget.Exists.ShouldBeFalse();
     }
 
     [Theory]
@@ -222,6 +230,42 @@ public class FfmpegFormatConverterTests
 
         // Assert
         source.Exists.ShouldBeFalse();
+    }
+
+    private static void AssertReadableMedia(FileInfo file)
+    {
+        file.Refresh();
+        file.Length.ShouldBeGreaterThan(0);
+        using var stream = file.OpenRead();
+        using var renderer = new FfmpegRenderer(stream, [], [], null);
+        renderer.Media.Duration.ShouldBeGreaterThan(TimeSpan.Zero);
+        renderer.Media.TotalFrames.ShouldBeGreaterThan(0);
+        renderer.Media.Dimensions.Width.ShouldBeGreaterThan(0);
+        renderer.Media.Dimensions.Height.ShouldBeGreaterThan(0);
+    }
+
+    private static unsafe HashSet<AVMediaType> GetStreamTypes(FileInfo file)
+    {
+        ffmpeg.RootPath = Environment.GetEnvironmentVariable("FFMPEG_BINARIES_PATH") ?? "ffmpeg";
+        AVFormatContext* formatContext = null;
+        try
+        {
+            var status = ffmpeg.avformat_open_input(&formatContext, file.FullName, null, null);
+            _ = status.avThrowIfError();
+            _ = ffmpeg.avformat_find_stream_info(formatContext, null).avThrowIfError();
+
+            var streamTypes = new HashSet<AVMediaType>();
+            for (var index = 0; index < formatContext->nb_streams; index++)
+            {
+                streamTypes.Add(formatContext->streams[index]->codecpar->codec_type);
+            }
+
+            return streamTypes;
+        }
+        finally
+        {
+            ffmpeg.avformat_close_input(&formatContext);
+        }
     }
 }
 

@@ -13,6 +13,16 @@ using LeanScreen.Imaging;
 public class CollationOptionsTests
 {
     [Fact]
+    public void UseItemBorder_DefaultsToTrue()
+    {
+        // Arrange & Act
+        var sut = new CollationOptions();
+
+        // Assert
+        sut.UseItemBorder.ShouldBeTrue();
+    }
+
+    [Fact]
     public void GetMap_MultipleRows_ReturnsExpected()
     {
         // Arrange

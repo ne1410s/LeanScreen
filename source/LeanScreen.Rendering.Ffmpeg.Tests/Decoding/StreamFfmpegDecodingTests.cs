@@ -150,6 +150,25 @@ public class StreamFfmpegDecodingTests
         result.best_effort_timestamp.ShouldBeLessThan(0);
     }
 
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(4.5)]
+    [InlineData(8.0)]
+    public void Seek_AtVaryingPositions_ReturnsFrameWithinTolerance(double seconds)
+    {
+        // Arrange
+        var fi = new FileInfo(Path.Combine("Samples", "sample.mp4"));
+        using var sut = new TestDecoding(fi.FullName);
+        var expectedPosition = TimeSpan.FromSeconds(seconds);
+
+        // Act
+        var frame = sut.Seek(expectedPosition);
+        var actualPosition = ((double)frame.best_effort_timestamp).ToTimeSpan(sut.TimeBase);
+
+        // Assert
+        Math.Abs((actualPosition - expectedPosition).TotalMilliseconds).ShouldBeLessThanOrEqualTo(150);
+    }
+
     private sealed unsafe class TestDecoding : FfmpegDecodingSessionBase
     {
         public TestDecoding(string url)
