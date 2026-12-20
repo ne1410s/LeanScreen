@@ -387,11 +387,11 @@ public class SkiaSharpImagingServiceTests
             "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"));
 
         // Act
-        var act = () => sut.ResizeImage(stream, new(1, 1));
+        var exception = await Assert.ThrowsAsync<NotSupportedException>(() =>
+            sut.ResizeImage(stream, new(1, 1)));
 
         // Assert
-        (await act.ShouldThrowAsync<NotSupportedException>()).Message
-            .ShouldBe("SkiaSharp cannot encode images as Gif.");
+        exception.Message.ShouldBe("SkiaSharp cannot encode images as Gif.");
     }
 
     [Fact]
@@ -402,11 +402,11 @@ public class SkiaSharpImagingServiceTests
         using var stream = new MemoryStream(new byte[] { 1, 2, 3 });
 
         // Act
-        var act = () => sut.ResizeImage(stream, new(1, 1));
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            sut.ResizeImage(stream, new(1, 1)));
 
         // Assert
-        (await act.ShouldThrowAsync<InvalidDataException>()).Message
-            .ShouldBe("The image data could not be decoded.");
+        exception.Message.ShouldBe("The image data could not be decoded.");
     }
 
     [Fact]

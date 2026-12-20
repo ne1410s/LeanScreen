@@ -33,7 +33,7 @@ public class FileStoreTests
             (await sut.FindAsync(itemId)).ShouldBe([itemId]);
             using var opened = await sut.OpenAsync(itemId);
             using var actual = new MemoryStream();
-            await opened.CopyToAsync(actual);
+            await opened.CopyToAsync(actual, TestContext.Current.CancellationToken);
             actual.ToArray().ShouldBe(content);
         }
         finally
@@ -74,7 +74,7 @@ public class FileStoreTests
             // Assert
             using var opened = await sut.OpenAsync(itemId);
             using var actual = new MemoryStream();
-            await opened.CopyToAsync(actual);
+            await opened.CopyToAsync(actual, TestContext.Current.CancellationToken);
             actual.ToArray().ShouldBe(content);
         }
         finally
@@ -110,7 +110,7 @@ public class FileStoreTests
             for (var index = 0; index < 3; index++)
             {
                 var file = new FileInfo(Path.Combine(mediaDir.FullName, $"{index:D2}{Guid.NewGuid():N}.avi"));
-                await File.WriteAllTextAsync(file.FullName, $"video-{index}");
+                await File.WriteAllTextAsync(file.FullName, $"video-{index}", TestContext.Current.CancellationToken);
                 _ = file.EncryptInSitu([9, 0, 2, 1, 0]);
             }
 
@@ -138,11 +138,11 @@ public class FileStoreTests
 
         try
         {
-            await File.WriteAllTextAsync(fi.FullName, "hello");
+            await File.WriteAllTextAsync(fi.FullName, "hello", TestContext.Current.CancellationToken);
             _ = fi.EncryptInSitu([9, 0, 2, 1, 0]);
             var capExt = fi.ToSecureExtension(".avi");
             var capName = Path.Combine(dir.FullName, $"{fi.Name[..12]}.0123{capExt}");
-            await File.WriteAllTextAsync(capName, "world");
+            await File.WriteAllTextAsync(capName, "world", TestContext.Current.CancellationToken);
 
             // Act
             var todos = await sut.NextUncapped();
