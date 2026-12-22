@@ -204,6 +204,27 @@ public class FormatExtensionsTests
         extensions.Count.ShouldBe(expectedCount);
     }
 
+    [Theory]
+    [InlineData(MediaTypes.Archive, ".7z,.gz,.jar,.rar,.tar,.zip")]
+    [InlineData(MediaTypes.Image, ".bmp,.gif,.jpe,.jpeg,.jpg,.png,.tif,.tiff,.webp")]
+    [InlineData(MediaTypes.Audio, ".aac,.m4a,.mp3,.oga,.wav,.weba")]
+    [InlineData(
+        MediaTypes.Video,
+        ".3g2,.3gp,.avi,.flv,.m2v,.m4v,.mkv,.mov,.mp4,.mpeg,.mpg,.mts,.swf,.ts,.ogg,.ogv,.vob,.webm,.wmv")]
+    public void GetExtensions_VaryingType_ReturnsExactExtensions(MediaTypes mediaType, string extensionCsv)
+    {
+        // Arrange & Act
+        var extensions = mediaType.GetExtensions();
+
+        // Assert
+        var expected = extensionCsv.Split(',');
+        extensions.Count.ShouldBe(expected.Length);
+        foreach (var extension in expected)
+        {
+            extensions.ShouldContain(extension);
+        }
+    }
+
     [Fact]
     public void GetUpperBoundFormat_WithValue_ReturnsExpected()
     {

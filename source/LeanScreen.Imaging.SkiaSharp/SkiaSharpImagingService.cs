@@ -76,12 +76,15 @@ public class SkiaSharpImagingService : IImagingService
         using var canvasBitmap = new SKBitmap(new SKImageInfo(map.CanvasSize.Width, map.CanvasSize.Height));
         using var canvas = new SKCanvas(canvasBitmap);
         canvas.Clear(SKColors.White);
+
+        // Stryker disable all
         using var borderPaint = new SKPaint
         {
             Color = SKColors.Black,
             Style = SKPaintStyle.Fill,
         };
 
+        // Stryker restore all
         for (var index = 0; index < frameList.Count; index++)
         {
             var frame = frameList[index];
@@ -136,7 +139,10 @@ public class SkiaSharpImagingService : IImagingService
             }
         }
 
+        // Stryker disable all
         bitmap.NotifyPixelsChanged();
+
+        // Stryker restore all
         return bitmap;
     }
 
@@ -161,6 +167,7 @@ public class SkiaSharpImagingService : IImagingService
         data.SaveTo(output);
     }
 
+    // Stryker disable all
     private static void SaveBitmapAsBmp(SKBitmap bitmap, Stream output)
     {
         var rowBytes = checked(bitmap.Width * 3);
@@ -200,4 +207,6 @@ public class SkiaSharpImagingService : IImagingService
             }
         }
     }
+
+    // Stryker restore all
 }

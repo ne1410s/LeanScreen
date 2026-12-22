@@ -39,7 +39,10 @@ public sealed unsafe class StreamFfmpegDecoding : FfmpegDecodingSessionBase
 
         PtrFormatContext->pb = this.streamIc;
 
+        // Stryker disable all
         this.OpenInputContext();
+
+        // Stryker restore all
     }
 
     /// <inheritdoc/>

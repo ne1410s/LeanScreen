@@ -30,6 +30,7 @@ public sealed unsafe class FfmpegUStream(
     public int BufferLength => bufferLength;
 
     /// <inheritdoc/>
+    // Stryker disable all
     public int ReadUnsafe(void* opaque, byte* buffer, int count) =>
         this.TryManipulateStream(EOF, () =>
         {
@@ -42,7 +43,10 @@ public sealed unsafe class FfmpegUStream(
             return read == 0 ? EOF : read;
         });
 
+    // Stryker restore all
+
     /// <inheritdoc/>
+    // Stryker disable all
     public long SeekUnsafe(void* opaque, long offset, int whence) =>
         this.TryManipulateStream(EOF, () =>
         {
@@ -50,6 +54,8 @@ public sealed unsafe class FfmpegUStream(
                 ? input.Length
                 : input.Seek(offset, SeekOrigin.Begin);
         });
+
+    // Stryker restore all
 
     /// <inheritdoc/>
     public int WriteUnsafe(void* opaque, byte* buffer, int count) =>

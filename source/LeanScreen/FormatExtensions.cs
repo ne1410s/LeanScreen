@@ -6,7 +6,6 @@ namespace LeanScreen;
 
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -28,65 +27,16 @@ public static class FormatExtensions
     private const double Gigabyte = 1073741824;
     private const double Terabyte = 1099511627776;
 
-    private static readonly ReadOnlyDictionary<string, string> ArchiveMimes =
-        new(new Dictionary<string, string>()
-        {
-            { ".7z", "application/x-7z-compressed" },
-            { ".gz", "application/gzip" },
-            { ".jar", "application/java-archive" },
-            { ".rar", "application/vnd.rar" },
-            { ".tar", "application/x-tar" },
-            { ".zip", "application/zip" },
-        });
+    private static readonly string[] ArchiveExtensions = [".7z", ".gz", ".jar", ".rar", ".tar", ".zip"];
+    private static readonly string[] ImageExtensions = [
+        ".bmp", ".gif", ".jpe", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp",
+    ];
 
-    private static readonly ReadOnlyDictionary<string, string> ImageMimes =
-        new(new Dictionary<string, string>
-        {
-            { ".bmp", "image/bmp" },
-            { ".gif", "image/gif" },
-            { ".jpe", "image/jpeg" },
-            { ".jpeg", "image/jpeg" },
-            { ".jpg", "image/jpeg" },
-            { ".png", "image/png" },
-            { ".tif", "image/tiff" },
-            { ".tiff", "image/tiff" },
-            { ".webp", "image/webp" },
-        });
-
-    private static readonly ReadOnlyDictionary<string, string> AudioMimes =
-        new(new Dictionary<string, string>
-        {
-            { ".aac", "audio/aac" },
-            { ".m4a", "audio/m4a" },
-            { ".mp3", "audio/mpeg" },
-            { ".oga", "audio/ogg" },
-            { ".wav", "audio/wav" },
-            { ".weba", "audio/webm" },
-        });
-
-    private static readonly ReadOnlyDictionary<string, string> VideoMimes =
-        new(new Dictionary<string, string>
-        {
-            { ".3g2", "video/3gpp2" },
-            { ".3gp", "video/3gpp" },
-            { ".avi", "video/x-msvideo" },
-            { ".flv", "video/x-flv" },
-            { ".m2v", "video/mpeg" },
-            { ".m4v", "video/x-m4v" },
-            { ".mkv", "video/x-matroska" },
-            { ".mov", "video/quicktime" },
-            { ".mp4", "video/mp4" },
-            { ".mpeg", "video/mpeg" },
-            { ".mpg", "video/mpeg" },
-            { ".mts", "video/mp2t" },
-            { ".swf", "application/x-shockwave-flash" },
-            { ".ts", "video/mp2t" },
-            { ".ogg", "video/ogg" },
-            { ".ogv", "video/ogg" },
-            { ".vob", "video/x-ms-vob" },
-            { ".webm", "video/webm" },
-            { ".wmv", "video/x-ms-wmv" },
-        });
+    private static readonly string[] AudioExtensions = [".aac", ".m4a", ".mp3", ".oga", ".wav", ".weba"];
+    private static readonly string[] VideoExtensions = [
+        ".3g2", ".3gp", ".avi", ".flv", ".m2v", ".m4v", ".mkv", ".mov", ".mp4", ".mpeg",
+        ".mpg", ".mts", ".swf", ".ts", ".ogg", ".ogv", ".vob", ".webm", ".wmv",
+    ];
 
     /// <summary>
     /// Formats a byte count as size on disk.
@@ -159,15 +109,43 @@ public static class FormatExtensions
             ? fi.ToPlainExtension(decryptor)
             : '.' + fi.Extension.ToLowerInvariant().TrimStart('.');
 
-        return ArchiveMimes.TryGetValue(extension, out var arcMime)
-            ? new MediaTypeInfo(MediaTypes.Archive, arcMime)
-            : ImageMimes.TryGetValue(extension, out var imgMime)
-                ? new MediaTypeInfo(MediaTypes.Image, imgMime)
-                : AudioMimes.TryGetValue(extension, out var audMime)
-                    ? new MediaTypeInfo(MediaTypes.Audio, audMime)
-                    : VideoMimes.TryGetValue(extension, out var vidMime)
-                        ? new MediaTypeInfo(MediaTypes.Video, vidMime)
-                        : new MediaTypeInfo(MediaTypes.NonMedia, null!);
+        return extension switch
+        {
+            ".7z" => new MediaTypeInfo(MediaTypes.Archive, "application/x-7z-compressed"),
+            ".gz" => new MediaTypeInfo(MediaTypes.Archive, "application/gzip"),
+            ".jar" => new MediaTypeInfo(MediaTypes.Archive, "application/java-archive"),
+            ".rar" => new MediaTypeInfo(MediaTypes.Archive, "application/vnd.rar"),
+            ".tar" => new MediaTypeInfo(MediaTypes.Archive, "application/x-tar"),
+            ".zip" => new MediaTypeInfo(MediaTypes.Archive, "application/zip"),
+            ".bmp" => new MediaTypeInfo(MediaTypes.Image, "image/bmp"),
+            ".gif" => new MediaTypeInfo(MediaTypes.Image, "image/gif"),
+            ".jpe" or ".jpeg" or ".jpg" => new MediaTypeInfo(MediaTypes.Image, "image/jpeg"),
+            ".png" => new MediaTypeInfo(MediaTypes.Image, "image/png"),
+            ".tif" or ".tiff" => new MediaTypeInfo(MediaTypes.Image, "image/tiff"),
+            ".webp" => new MediaTypeInfo(MediaTypes.Image, "image/webp"),
+            ".aac" => new MediaTypeInfo(MediaTypes.Audio, "audio/aac"),
+            ".m4a" => new MediaTypeInfo(MediaTypes.Audio, "audio/m4a"),
+            ".mp3" => new MediaTypeInfo(MediaTypes.Audio, "audio/mpeg"),
+            ".oga" => new MediaTypeInfo(MediaTypes.Audio, "audio/ogg"),
+            ".wav" => new MediaTypeInfo(MediaTypes.Audio, "audio/wav"),
+            ".weba" => new MediaTypeInfo(MediaTypes.Audio, "audio/webm"),
+            ".3g2" => new MediaTypeInfo(MediaTypes.Video, "video/3gpp2"),
+            ".3gp" => new MediaTypeInfo(MediaTypes.Video, "video/3gpp"),
+            ".avi" => new MediaTypeInfo(MediaTypes.Video, "video/x-msvideo"),
+            ".flv" => new MediaTypeInfo(MediaTypes.Video, "video/x-flv"),
+            ".m2v" or ".mpeg" or ".mpg" => new MediaTypeInfo(MediaTypes.Video, "video/mpeg"),
+            ".m4v" => new MediaTypeInfo(MediaTypes.Video, "video/x-m4v"),
+            ".mkv" => new MediaTypeInfo(MediaTypes.Video, "video/x-matroska"),
+            ".mov" => new MediaTypeInfo(MediaTypes.Video, "video/quicktime"),
+            ".mp4" => new MediaTypeInfo(MediaTypes.Video, "video/mp4"),
+            ".mts" or ".ts" => new MediaTypeInfo(MediaTypes.Video, "video/mp2t"),
+            ".swf" => new MediaTypeInfo(MediaTypes.Video, "application/x-shockwave-flash"),
+            ".ogg" or ".ogv" => new MediaTypeInfo(MediaTypes.Video, "video/ogg"),
+            ".vob" => new MediaTypeInfo(MediaTypes.Video, "video/x-ms-vob"),
+            ".webm" => new MediaTypeInfo(MediaTypes.Video, "video/webm"),
+            ".wmv" => new MediaTypeInfo(MediaTypes.Video, "video/x-ms-wmv"),
+            _ => new MediaTypeInfo(MediaTypes.NonMedia, null!),
+        };
     }
 
     /// <summary>
@@ -180,22 +158,22 @@ public static class FormatExtensions
         var extensions = new List<string>();
         if (mediaType.HasFlag(MediaTypes.Archive))
         {
-            extensions.AddRange(ArchiveMimes.Keys);
+            extensions.AddRange(ArchiveExtensions);
         }
 
         if (mediaType.HasFlag(MediaTypes.Image))
         {
-            extensions.AddRange(ImageMimes.Keys);
+            extensions.AddRange(ImageExtensions);
         }
 
         if (mediaType.HasFlag(MediaTypes.Audio))
         {
-            extensions.AddRange(AudioMimes.Keys);
+            extensions.AddRange(AudioExtensions);
         }
 
         if (mediaType.HasFlag(MediaTypes.Video))
         {
-            extensions.AddRange(VideoMimes.Keys);
+            extensions.AddRange(VideoExtensions);
         }
 
         return new HashSet<string>(extensions, StringComparer.OrdinalIgnoreCase);

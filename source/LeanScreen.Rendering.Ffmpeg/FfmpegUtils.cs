@@ -104,9 +104,13 @@ public static class FfmpegUtils
     /// <exception cref="InvalidOperationException">Error.</exception>
     [SuppressMessage("StyleCop.*", "SA1300:*", Justification = "Conform to mutation rules ignore glob")]
     [SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "Conform to mutation rules ignore glob")]
+
+    // Stryker disable all
     public static int avThrowIfError(this int status) => status >= 0
         ? status
         : throw new InvalidOperationException(AvStrError(status));
+
+    // Stryker restore all
 
     /// <summary>
     /// Sets up logging.

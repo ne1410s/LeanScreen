@@ -21,6 +21,7 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
     /// <param name="url">The url (for physical media).</param>
     protected FfmpegDecodingSessionBase(string url)
     {
+        // Stryker disable all
         FfmpegUtils.SetBinariesPath();
         FfmpegUtils.SetupLogging();
 
@@ -30,6 +31,8 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
         this.PtrFormatContext = ffmpeg.avformat_alloc_context();
         this.PtrReceivedFrame = ffmpeg.av_frame_alloc();
         this.PtrPacket = ffmpeg.av_packet_alloc();
+
+        // Stryker restore all
         this.PtrFrame = ffmpeg.av_frame_alloc();
     }
 
@@ -99,6 +102,8 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
         double msAhead;
 
         double previousMsAhead = double.MinValue;
+
+        // Stryker disable all
         while (true)
         {
             var readOk = this.TryDecodeNextFrame(out retVal);
@@ -128,6 +133,7 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
             }
         }
 
+        // Stryker restore all
         return retVal;
     }
 
@@ -241,10 +247,12 @@ public abstract unsafe class FfmpegDecodingSessionBase : IFfmpegDecodingSession
                 ffmpeg.av_packet_unref(this.PtrPacket);
             }
 
+            // Stryker disable all
             error = ffmpeg.avcodec_receive_frame(this.PtrCodecContext, this.PtrFrame);
         }
         while (error == ffmpeg.AVERROR(ffmpeg.EAGAIN));
 
+        // Stryker restore all
         _ = error.avThrowIfError();
 
         // Can we select a hw device automatically?

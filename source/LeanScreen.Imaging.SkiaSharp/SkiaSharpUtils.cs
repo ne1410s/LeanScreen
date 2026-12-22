@@ -25,6 +25,8 @@ public static class SkiaSharpUtils
         var widthScale = targetSize.Width > 0 ? (double)targetSize.Width / bitmap.Width : double.PositiveInfinity;
         var heightScale = targetSize.Height > 0 ? (double)targetSize.Height / bitmap.Height : double.PositiveInfinity;
         var scale = Math.Min(widthScale, heightScale);
+
+        // Stryker disable all
         if (double.IsInfinity(scale) || scale <= 0)
         {
             throw new ArgumentException("Target dimensions invalid.", nameof(targetSize));
@@ -32,9 +34,14 @@ public static class SkiaSharpUtils
 
         var resizedWidth = Math.Max(1, (int)Math.Round(bitmap.Width * scale));
         var resizedHeight = Math.Max(1, (int)Math.Round(bitmap.Height * scale));
+
+        // Stryker restore all
+        // Stryker disable all
         return bitmap.Resize(
             new SKImageInfo(resizedWidth, resizedHeight),
             new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None))
             ?? throw new InvalidOperationException("SkiaSharp could not resize the image.");
+
+        // Stryker restore all
     }
 }

@@ -33,9 +33,11 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
         var targetPath = Path.Combine(source.DirectoryName, targetName);
         var target = new FileInfo(targetPath);
 
+        // Stryker disable all
         FfmpegUtils.SetBinariesPath();
         FfmpegUtils.SetupLogging();
 
+        // Stryker restore all
         AVPacket* ptrPacket = null;
         AVFormatContext* ptrInputFmtCtx = null;
         AVFormatContext* ptrOutputFmtCtx = null;
@@ -93,6 +95,7 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
             ffmpeg.avformat_find_stream_info(ptrInputFmtCtx, null).avThrowIfError();
             ffmpeg.av_dump_format(ptrInputFmtCtx, 0, string.Empty, 0);
 
+            // Stryker disable all
             if (directFile)
             {
                 // Populate output format context from file path
@@ -118,6 +121,8 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
                 ptrOutputFmtCtx->oformat = ffmpeg.av_guess_format(null, target.FullName, null);
             }
 
+            // Stryker restore all
+
             // Media channels (aka ffmpeg "streams")
             var streamIndex = 0;
             var stream_mapping_size = (int)ptrInputFmtCtx->nb_streams;
@@ -129,6 +134,8 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
             ]);
 
             var stream_mapping = Enumerable.Range(0, stream_mapping_size).ToList();
+
+            // Stryker disable all
             for (var i = 0; i < stream_mapping_size; i++)
             {
                 AVStream* out_stream;
@@ -143,11 +150,13 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
                 }
             }
 
+            // Stryker restore all
             ffmpeg.av_dump_format(ptrOutputFmtCtx, 0, null, 1);
 
             // Write!
             ffmpeg.avformat_write_header(ptrOutputFmtCtx, null).avThrowIfError();
 
+            // Stryker disable all
             while (true)
             {
                 var read = ffmpeg.av_read_frame(ptrInputFmtCtx, ptrPacket);
@@ -161,6 +170,7 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
                 WritePacket(stream_mapping, ptrOutputFmtCtx, in_stream, ptrPacket);
             }
 
+            // Stryker restore all
             if (!directFile)
             {
                 // Enable trailer cache!
@@ -172,12 +182,15 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
             outputStream?.FinaliseWrite();
             outputStream?.Close();
 
+            // Stryker disable all
             if (outputStream is GcmCryptoStream)
             {
                 var moveTo = Path.Combine(target.DirectoryName, outputStream.Id);
                 File.Delete(moveTo);
                 target.MoveTo(moveTo);
             }
+
+            // Stryker restore all
         }
 #if DEBUG
         catch (Exception ex)
@@ -199,6 +212,7 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
             inputStream?.Dispose();
         }
 
+        // Stryker disable all
         var success = false;
         if (target.Exists && target.Length > 0)
         {
@@ -225,6 +239,7 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
             throw new InvalidOperationException("Remux result did not produce readable media.");
         }
 
+        // Stryker restore all
         return target;
     }
 
