@@ -180,6 +180,9 @@ public unsafe class FfmpegFormatConverter : IFormatConverter
             ffmpeg.av_write_trailer(ptrOutputFmtCtx).avThrowIfError();
 
             outputStream?.FinaliseWrite();
+
+            // Close is duplicated by the finally-block dispose, so this statement mutant is equivalent.
+            // Stryker disable once Statement
             outputStream?.Close();
 
             // Stryker disable all
