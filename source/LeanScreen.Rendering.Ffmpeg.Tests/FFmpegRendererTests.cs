@@ -56,6 +56,9 @@ public class FfmpegRendererTests
         // Assert
         md5Hex.ShouldBe(expectedMd5Hex);
         result.FrameNumber.ShouldBe(expectedFrame);
+        result.Dimensions.ShouldBe(sut.ThumbSize);
+        result.Position.ShouldBeGreaterThan(TimeSpan.Zero);
+        result.Position.ShouldBeLessThanOrEqualTo(sut.Media.Duration);
     }
 
     [Theory]

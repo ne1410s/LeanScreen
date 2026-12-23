@@ -5,6 +5,7 @@
 namespace LeanScreen.Rendering.Ffmpeg.Tests;
 
 using System.Globalization;
+using System.Runtime.InteropServices;
 using FFmpeg.AutoGen;
 using LeanScreen.Rendering.Ffmpeg.Decoding;
 
@@ -55,6 +56,28 @@ public class FfmpegUtilsTests
 
         // Assert
         _ = act.ShouldNotThrow();
+    }
+
+    [Fact]
+    public void ToBytes_WhenCalled_CopiesPointerContents()
+    {
+        // Arrange
+        byte[] expected = [10, 20, 30];
+        var pointer = Marshal.AllocHGlobal(expected.Length);
+        try
+        {
+            Marshal.Copy(expected, 0, pointer, expected.Length);
+
+            // Act
+            var result = pointer.ToBytes(expected.Length);
+
+            // Assert
+            result.ShouldBe(expected);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(pointer);
+        }
     }
 
     [Fact]

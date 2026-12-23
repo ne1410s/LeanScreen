@@ -5,7 +5,9 @@
 namespace LeanScreen.Rendering.Ffmpeg.Tests;
 
 using System.Reflection;
+using CryptoStream.Streams;
 using LeanScreen.Common;
+using LeanScreen.Rendering.Ffmpeg.Decoding;
 
 /// <summary>
 /// Tests for the <see cref="FfmpegConverter"/>.
@@ -79,5 +81,23 @@ public class FfmpegConverterTests
 
         // Assert
         result.ShouldBe(nint.Zero);
+    }
+
+    [Fact]
+    public unsafe void RenderRawFrame_WhenCalled_ReturnsRgbBytesAndPresentationTime()
+    {
+        // Arrange
+        var file = new FileInfo(Path.Combine("Samples", "sample.mp4"));
+        using var stream = file.OpenBlockRead();
+        using var decoder = new StreamFfmpegDecoding(stream);
+        var frame = decoder.Seek(TimeSpan.Zero);
+        using var sut = new FfmpegConverter(decoder.Dimensions, decoder.PixelFormat, decoder.Dimensions);
+
+        // Act
+        var result = sut.RenderRawFrame(frame);
+
+        // Assert
+        result.Rgb24Bytes.Length.ShouldBe(decoder.Dimensions.Width * decoder.Dimensions.Height * 3);
+        result.PresentationTime.ShouldBe(frame.best_effort_timestamp);
     }
 }
