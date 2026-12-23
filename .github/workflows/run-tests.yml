@@ -24,7 +24,7 @@ jobs:
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y curl git ffmpeg ca-certificates libicu-dev
+          apt-get install -y curl git ffmpeg ca-certificates libicu-dev jq
           echo "FFMPEG_BINARIES_PATH=/usr/lib/x86_64-linux-gnu" >> $GITHUB_ENV
 
       - uses: actions/setup-dotnet@v6
@@ -102,10 +102,20 @@ jobs:
           for test_project_file in "${test_projects[@]}"; do
             test_project_dir="$(dirname "$test_project_file")"
             test_project_name="$(basename "$test_project_file" .csproj)"
+            config_file="$source_dir/stryker-config.json"
+            extra_args=()
+            if [ "$test_project_name" = "LeanScreen.Rendering.Ffmpeg.Tests" ]; then
+              # Per-test capture can miss rendering mutants on the hosted Linux runner.
+              report_dir="$source_dir/drop/stryker/$test_project_name"
+              mkdir -p "$report_dir"
+              config_file="$report_dir/stryker-config.json"
+              jq '.["stryker-config"]["coverage-analysis"] = "off"' "$source_dir/stryker-config.json" > "$config_file"
+              extra_args+=(--break-on-initial-test-failure)
+            fi
             (cd "$test_project_dir" && dotnet stryker \
-              --config-file "$source_dir/stryker-config.json" \
+              --config-file "$config_file" \
               -O "$source_dir/drop/stryker/$test_project_name" \
-              -r html -r json)
+              -r html -r json "${extra_args[@]}")
           done
 
       - name: Debug artifact paths
